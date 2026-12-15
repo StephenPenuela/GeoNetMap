@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoNetMap v{{ version }} — IP Geolocation &amp; Network Mapper</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">GN</div>
+      <div>
+        <h1>GeoNetMap <span class="badge badge-cyan">v{{ version }}</span></h1>
+        <p class="subtitle">IPv4/IPv6 Geolocation, Network Topology Mapper &amp; NETCONF/YANG Dashboard • IT26210 DEVASC</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <label class="toggle-wrap" title="Mask local IP host octets/hextets for safe live screen-sharing">
+        <input type="checkbox" id="privacyMaskToggle" />
+        <span>Privacy Mask</span>
+      </label>
+      <button id="btnDetectSelf" class="btn btn-primary">Detect My IPv4 &amp; IPv6</button>
+      <span id="healthBadge" class="status-pill status-online">API Healthy</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Metrics Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Dual-Stack Status</span>
+        <strong id="kpiDualStack" class="kpi-value">Checking...</strong>
+        <span id="kpiDualSub" class="kpi-sub">ipify.org HTTPS v4/v6</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Mapped Targets</span>
+        <strong id="kpiMappedCount" class="kpi-value">0</strong>
+        <span id="kpiStackSplit" class="kpi-sub">0 IPv4 • 0 IPv6</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Unique ASNs</span>
+        <strong id="kpiAsnCount" class="kpi-value">0</strong>
+        <span class="kpi-sub">Autonomous Systems</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">NETCONF / YANG</span>
+        <strong id="kpiNetconf" class="kpi-value">Ready</strong>
+        <span class="kpi-sub">RFC 6241 • ietf-interfaces</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Webex Teams API</span>
+        <strong id="kpiWebex" class="kpi-value">{{ 'Live' if webex_configured else 'Preview Mode' }}</strong>
+        <span class="kpi-sub">webexapis.com/v1/messages</span>
+      </div>
+    </section>
+
+    <!-- Local Dual-Stack IPv4 / IPv6 Cards -->
+    <section class="dual-stack-grid">
+      <div class="card stack-card ipv4-card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-cyan">IPv4</span>
+            <h3>Local Public IPv4 Gateway</h3>
+          </div>
+          <span id="v4Provider" class="mono muted">--</span>
+        </div>
+        <div id="v4Body" class="stack-body">
+          <div class="ip-hero mono" id="v4Ip">Click "Detect My IPv4 &amp; IPv6"</div>
+          <div class="meta-grid">
+            <div><span class="meta-label">Location</span><span id="v4Location">--</span></div>
+            <div><span class="meta-label">Coordinates</span><span id="v4Coords" class="mono">--</span></div>
+            <div><span class="meta-label">ASN / ISP</span><span id="v4Org">--</span></div>
+            <div><span class="meta-label">Timezone</span><span id="v4Tz">--</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack-card ipv6-card">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-purple">IPv6</span>
+            <h3>Local Public IPv6 Gateway</h3>
+          </div>
+          <span id="v6Provider" class="mono muted">--</span>
+        </div>
+        <div id="v6Body" class="stack-body">
+          <div class="ip-hero mono ip-hero-sm" id="v6Ip">Click "Detect My IPv4 &amp; IPv6"</div>
+          <div class="meta-grid">
+            <div><span class="meta-label">Location</span><span id="v6Location">--</span></div>
+            <div><span class="meta-label">Coordinates</span><span id="v6Coords" class="mono">--</span></div>
+            <div><span class="meta-label">ASN / ISP</span><span id="v6Org">--</span></div>
+            <div><span class="meta-label">Timezone</span><span id="v6Tz">--</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lookup Control Bar -->
+    <section class="card lookup-bar">
+      <div class="lookup-header">
+        <div>
+          <h2>Target Geolocation &amp; Reachability Lookup</h2>
+          <p class="muted">Enter one or more comma-separated IPv4 addresses, IPv6 addresses, or hostnames.</p>
+        </div>
+        <div class="preset-group">
+          <button class="btn btn-ghost btn-sm" data-preset="8.8.8.8, 2001:4860:4860::8888, 1.1.1.1, 2606:4700:4700::1111, 208.67.222.222, 9.9.9.9">Global DNS Dual-Stack</button>
+          <button class="btn btn-ghost btn-sm" data-preset="8.8.8.8, 1.1.1.1, 208.67.222.222">Core IPv4 Resolvers</button>
+          <button class="btn btn-ghost btn-sm" data-preset="10.10.20.48, 192.168.1.1, ::1">RFC 1918 / Local Test</button>
+        </div>
+      </div>
+      <form id="lookupForm" class="lookup-form">
+        <input
+          type="text"
+          id="targetInput"
+          class="input mono"
+          placeholder="e.g., 8.8.8.8, 2001:4860:4860::8888, 1.1.1.1, cisco.com"
+          value="8.8.8.8, 2001:4860:4860::8888, 1.1.1.1, 208.67.222.222"
+        />
+        <label class="toggle-wrap">
+          <input type="checkbox" id="probeToggle" checked />
+          <span>TCP Latency Probe</span>
+        </label>
+        <button type="submit" id="btnLookup" class="btn btn-primary">Map &amp; Geolocate</button>
+      </form>
+      <div id="lookupFeedback" class="feedback hidden"></div>
+    </section>
+
+    <!-- Tabbed Operations Workspace -->
+    <section class="card workspace-card">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="mapTab">Interactive World Map</button>
+        <button class="tab-btn" data-tab="topologyTab">Network Topology Graph</button>
+        <button class="tab-btn" data-tab="cidrTab">CIDR Subnet Analyzer</button>
+        <button class="tab-btn" data-tab="netconfTab">NETCONF / YANG Inspector</button>
+        <button class="tab-btn" data-tab="webexTab">Webex Teams Alerts</button>
+      </div>
+
+      <!-- TAB 1: World Map -->
+      <div id="mapTab" class="tab-panel active">
+        <div class="map-legend">
+          <span><i class="dot dot-emerald"></i> Local Origin Gateway</span>
+          <span><i class="dot dot-cyan"></i> IPv4 Target</span>
+          <span><i class="dot dot-purple"></i> IPv6 Target</span>
+          <span class="muted">Click any marker to view ASN, org, coordinates &amp; latency</span>
+        </div>
+        <div id="worldMap" class="world-map"></div>
+      </div>
+
+      <!-- TAB 2: Topology Graph -->
+      <div id="topologyTab" class="tab-panel">
+        <div class="panel-toolbar">
+          <div>
+            <h3>Logical Network Topology</h3>
+            <p class="muted">Visualizes dual-stack IPv4/IPv6 routes, RTT latencies, geographic distances, and NETCONF-managed devices.</p>
+          </div>
+          <button id="btnRefreshTopology" class="btn btn-ghost btn-sm">Refresh Topology</button>
+        </div>
+        <div class="topology-canvas-wrap">
+          <svg id="topologySvg" viewBox="0 0 960 440" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div id="asnSummaryChips" class="chip-row"></div>
+      </div>
+
+      <!-- TAB 3: CIDR Subnet Analyzer -->
+      <div id="cidrTab" class="tab-panel">
+        <div class="panel-toolbar">
+          <div>
+            <h3>RFC 4632 / IPv6 CIDR Subnet Analyzer</h3>
+            <p class="muted">Compute prefix bounds, usable host ranges, address scope, and optional public geolocation.</p>
+          </div>
+          <div class="preset-group">
+            <button class="btn btn-ghost btn-sm cidr-preset" data-cidr="8.8.8.0/24">8.8.8.0/24</button>
+            <button class="btn btn-ghost btn-sm cidr-preset" data-cidr="192.168.10.0/24">192.168.10.0/24</button>
+            <button class="btn btn-ghost btn-sm cidr-preset" data-cidr="2001:4860:4860::/48">2001:4860:4860::/48</button>
+          </div>
+        </div>
+        <form id="cidrForm" class="lookup-form">
+          <input type="text" id="cidrInput" class="input mono" value="8.8.8.0/24" placeholder="Enter CIDR block e.g. 192.168.1.0/24 or 2001:4860::/48" />
+          <button type="submit" class="btn btn-primary">Analyze Subnet</button>
+        </form>
+        <div id="cidrResult" class="cidr-grid"></div>
+      </div>
+
+      <!-- TAB 4: NETCONF / YANG Inspector -->
+      <div id="netconfTab" class="tab-panel">
+        <div class="panel-toolbar">
+          <div>
+            <h3>NETCONF (RFC 6241) &amp; YANG Interface Inspector</h3>
+            <p class="muted">Pulls `ietf-interfaces` (RFC 8343) &amp; `ietf-ip` (RFC 8344) XML over SSH TCP/830 via `ncclient`, or executes the built-in YANG Lab Simulator.</p>
+          </div>
+          <button id="btnSendNetconfWebex" class="btn btn-ghost btn-sm" disabled>Send Device Audit to Webex</button>
+        </div>
+        <form id="netconfForm" class="netconf-form">
+          <input type="text" id="ncHost" class="input mono" value="{{ netconf_host }}" placeholder="NETCONF Host" />
+          <input type="number" id="ncPort" class="input mono input-sm" value="830" placeholder="Port" />
+          <input type="text" id="ncUser" class="input mono" value="developer" placeholder="Username" />
+          <input type="password" id="ncPass" class="input mono" placeholder="Password (blank = Lab Simulator)" />
+          <select id="ncMode" class="input input-sm">
+            <option value="simulator">YANG Lab Simulator</option>
+            <option value="live">Live ncclient SSH</option>
+            <option value="auto">Auto-Detect</option>
+          </select>
+          <button type="submit" id="btnNetconfPull" class="btn btn-primary">Pull YANG Interfaces</button>
+        </form>
+        <div id="netconfSummary" class="netconf-summary hidden"></div>
+        <div class="table-wrap">
+          <table class="data-table" id="netconfTable">
+            <thead>
+              <tr>
+                <th>Interface</th>
+                <th>Status</th>
+                <th>Type</th>
+                <th>IPv4 Addresses</th>
+                <th>IPv6 Addresses</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td colspan="6" class="muted center">Click "Pull YANG Interfaces" to retrieve device configuration via NETCONF.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="xml-details">
+          <summary>Inspect Raw NETCONF RFC 6241 &lt;rpc-reply&gt; YANG XML Payload</summary>
+          <pre id="netconfRawXml" class="code-block">No XML payload retrieved yet.</pre>
+        </details>
+      </div>
+
+      <!-- TAB 5: Webex Teams Alert Center -->
+      <div id="webexTab" class="tab-panel">
+        <div class="panel-toolbar">
+          <div>
+            <h3>Cisco Webex Teams REST API Integration</h3>
+            <p class="muted">Dispatches formatted Markdown alerts over HTTPS to <code>https://webexapis.com/v1/messages</code> using Bearer token auth.</p>
+          </div>
+          <button id="btnSendLatestWebex" class="btn btn-primary">Send Latest Lookup Alert</button>
+        </div>
+        <div id="webexOutput" class="webex-panel">
+          <p class="muted">Click "Send Latest Lookup Alert" (or click the Webex button on any row below) to dispatch a live message or inspect the dry-run HTTPS JSON payload.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mapped Endpoints / History Table -->
+    <section class="card">
+      <div class="panel-toolbar">
+        <div>
+          <h2>Mapped Endpoints &amp; Lookup History</h2>
+          <p class="muted">Persisted locally in SQLite (`geonetmap_history.db`) across sessions.</p>
+        </div>
+        <button id="btnClearHistory" class="btn btn-ghost btn-sm">Clear History</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>IP Address</th>
+              <th>Stack</th>
+              <th>Location</th>
+              <th>Coordinates</th>
+              <th>ASN / Organization</th>
+              <th>TCP RTT</th>
+              <th>Provider</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="8" class="muted center">No lookups recorded yet. Run a lookup above to populate the map and table.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>GeoNetMap • IT26210 System Integration &amp; Architecture (DEVASC) Capstone</span>
+    <span>Proponents: Stephen Penuela • Zander Fajardo • Gadiel Melliang • Lemuel Bariuad</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

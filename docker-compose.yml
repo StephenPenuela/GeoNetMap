@@ -1,0 +1,25 @@
+services:
+  geonetmap:
+    build: .
+    container_name: geonetmap-dashboard
+    ports:
+      - "5050:5050"
+    env_file:
+      - .env
+    environment:
+      - GEONETMAP_HOST=0.0.0.0
+      - GEONETMAP_PORT=5050
+    restart: unless-stopped
+
+  jenkins:
+    image: jenkins/jenkins:lts-jdk17
+    container_name: geonetmap-jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

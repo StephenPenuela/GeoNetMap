@@ -1,0 +1,36 @@
+name: GeoNetMap CI Pipeline
+
+on:
+  push:
+    branches: [ main, develop, "feature/**" ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Lint with flake8
+        run: flake8 geonetmap tests cli.py run.py
+
+      - name: Run Python Unit & Integration Tests
+        run: pytest -v --cov=geonetmap --cov-report=term-missing
+
+      - name: CLI Smoke Check (CIDR & NETCONF YANG Simulator)
+        run: |
+          python cli.py cidr 8.8.8.0/24
+          python cli.py netconf --mode simulator
