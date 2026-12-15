@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>GeoNetMap — Agile Scrum Kanban Board</title>
+<style>
+  body {
+    margin: 0; font-family: "Inter", "Liberation Sans", sans-serif;
+    background: #0b1120; color: #e2e8f0; padding: 24px 28px;
+  }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #1e293b; padding-bottom: 16px; margin-bottom: 20px;
+  }
+  .header h1 { margin: 0; font-size: 22px; color: #f8fafc; }
+  .header p { margin: 4px 0 0; color: #94a3b8; font-size: 13px; }
+  .pill-row { display: flex; gap: 10px; }
+  .pill {
+    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: rgba(6, 182, 212, 0.15); color: #38bdf8; border: 1px solid rgba(6, 182, 212, 0.35);
+  }
+  .pill-green {
+    background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.35);
+  }
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .col {
+    background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 14px;
+  }
+  .col-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1f2937;
+  }
+  .col-title { font-weight: 700; font-size: 14px; }
+  .count {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: #1e293b; color: #cbd5e1;
+  }
+  .card {
+    background: #172033; border: 1px solid #273449; border-radius: 10px;
+    padding: 11px 12px; margin-bottom: 10px;
+  }
+  .card-top { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 6px; }
+  .id { font-family: monospace; color: #38bdf8; font-weight: 700; }
+  .pts { background: #0f172a; color: #94a3b8; padding: 1px 7px; border-radius: 999px; }
+  .card-title { font-size: 13px; font-weight: 600; color: #f1f5f9; margin-bottom: 8px; line-height: 1.35; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8; }
+  .tag { padding: 2px 7px; border-radius: 6px; font-weight: 600; font-size: 10px; }
+  .t-api { background: rgba(6,182,212,.18); color: #38bdf8; }
+  .t-ui { background: rgba(168,85,247,.18); color: #c084fc; }
+  .t-nc { background: rgba(245,158,11,.18); color: #fbbf24; }
+  .t-ci { background: rgba(16,185,129,.18); color: #34d399; }
+  .t-fut { background: rgba(148,163,184,.18); color: #cbd5e1; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>GeoNetMap — Agile Scrum Kanban Board (IT26210 DEVASC)</h1>
+      <p>Scrum Leader: Stephen Penuela • Agile Recorder: Lemuel Bariuad • Team: Zander Fajardo, Gadiel Melliang</p>
+    </div>
+    <div class="pill-row">
+      <span class="pill">4 Sprints Completed</span>
+      <span class="pill pill-green">49 / 49 MVP Story Points Done</span>
+    </div>
+  </div>
+  <div class="board">
+    <div class="col">
+      <div class="col-head"><span class="col-title">Future Product Backlog</span><span class="count">3</span></div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-12</span><span class="pts">8 pts</span></div>
+        <div class="card-title">BGP/RPKI Route-Origin Validation &amp; Multi-Hop Traceroute</div>
+        <div class="card-foot"><span class="tag t-fut">Backlog</span><span>Post-MVP</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-13</span><span class="pts">8 pts</span></div>
+        <div class="card-title">OAuth2 RBAC Authentication &amp; TimescaleDB Persistence</div>
+        <div class="card-foot"><span class="tag t-fut">Backlog</span><span>Post-MVP</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-14</span><span class="pts">5 pts</span></div>
+        <div class="card-title">RESTCONF (RFC 8040) &amp; gNMI Streaming Telemetry</div>
+        <div class="card-foot"><span class="tag t-fut">Backlog</span><span>Post-MVP</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head"><span class="col-title">Sprint 1–2 Completed</span><span class="count">5</span></div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-01</span><span class="pts">3 pts</span></div>
+        <div class="card-title">Dual-Stack Public IPv4 &amp; IPv6 Discovery via ipify HTTPS</div>
+        <div class="card-foot"><span class="tag t-api">REST API</span><span>Zander Fajardo</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-02</span><span class="pts">5 pts</span></div>
+        <div class="card-title">Multi-Provider Geolocation Failover (ipapi.co → ipinfo.io) + Cache</div>
+        <div class="card-foot"><span class="tag t-api">REST API</span><span>Zander Fajardo</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-03</span><span class="pts">5 pts</span></div>
+        <div class="card-title">Interactive Dark Leaflet World Map Dashboard UI</div>
+        <div class="card-foot"><span class="tag t-ui">Frontend</span><span>Zander Fajardo</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-04</span><span class="pts">5 pts</span></div>
+        <div class="card-title">SVG Network Topology Graph &amp; TCP RTT Latency Prober</div>
+        <div class="card-foot"><span class="tag t-ui">Architecture</span><span>Stephen Penuela</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-05</span><span class="pts">3 pts</span></div>
+        <div class="card-title">RFC 4632 &amp; IPv6 CIDR Subnet Analyzer Module</div>
+        <div class="card-foot"><span class="tag t-api">Network</span><span>Stephen Penuela</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head"><span class="col-title">Sprint 3 Completed</span><span class="count">3</span></div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-06</span><span class="pts">8 pts</span></div>
+        <div class="card-title">NETCONF over SSH (ncclient) &amp; ietf-interfaces YANG XML Parser</div>
+        <div class="card-foot"><span class="tag t-nc">NETCONF</span><span>Gadiel Melliang</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-07</span><span class="pts">3 pts</span></div>
+        <div class="card-title">Built-In RFC 8343 YANG XML Lab Simulator Fallback</div>
+        <div class="card-foot"><span class="tag t-nc">YANG XML</span><span>Gadiel Melliang</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-08</span><span class="pts">5 pts</span></div>
+        <div class="card-title">Cisco Webex Teams Messaging REST API Alert Notifier</div>
+        <div class="card-foot"><span class="tag t-nc">Webex API</span><span>Gadiel Melliang</span></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head"><span class="col-title">Sprint 4 &amp; Released (Done)</span><span class="count">3</span></div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-09</span><span class="pts">5 pts</span></div>
+        <div class="card-title">Python Unit &amp; Flask API Integration Test Suite + flake8 Lint</div>
+        <div class="card-foot"><span class="tag t-ci">QA / Tests</span><span>Lemuel Bariuad</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-10</span><span class="pts">5 pts</span></div>
+        <div class="card-title">Declarative Jenkinsfile CI/CD Pipeline + Webex Build Status</div>
+        <div class="card-foot"><span class="tag t-ci">Jenkins CI</span><span>Lemuel Bariuad</span></div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="id">US-11</span><span class="pts">2 pts</span></div>
+        <div class="card-title">IP Privacy Mask Toggle &amp; Final Capstone Documentation</div>
+        <div class="card-foot"><span class="tag t-ci">Release</span><span>Stephen Penuela</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
