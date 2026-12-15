@@ -1,0 +1,9 @@
+flask>=3.1.0
+requests>=2.32.0
+ncclient>=0.7.0
+lxml>=5.3.0
+python-dotenv>=1.0.1
+rich>=13.9.0
+pytest>=8.3.0
+pytest-cov>=6.0.0
+flake8>=7.1.0

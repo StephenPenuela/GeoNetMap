@@ -1,0 +1,25 @@
+# Virtual environments
+.venv/
+.jenkins-venv/
+venv/
+env/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+reports/
+
+# Local secrets and runtime database
+.env
+*.db
+*.sqlite3
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
